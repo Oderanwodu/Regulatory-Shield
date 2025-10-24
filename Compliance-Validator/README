@@ -1,0 +1,281 @@
+# AML Compliance & Transaction Monitoring System
+A comprehensive anti-money laundering (AML) smart contract built on the Stacks blockchain using Clarity. This system provides real-time transaction screening, KYC verification management, and regulatory compliance enforcement for blockchain transactions.
+
+## Features
+### Core Capabilities
+- **Real-time Transaction Screening**: Automated validation of all transactions against compliance rules
+- **KYC Management**: Know Your Customer verification tracking with tier-based risk scoring
+- **Address Management**: Blacklist and whitelist functionality for enhanced security
+- **Transaction Monitoring**: Daily volume tracking and suspicious activity detection
+- **Risk Assessment**: Automated risk scoring and level classification
+- **Compliance Reporting**: Suspicious Activity Report (SAR) filing and tracking
+- **Configurable Thresholds**: Adjustable limits and parameters for different regulatory environments
+
+## System Architecture
+
+### Risk Level Classification
+- **Low Risk (1)**: Standard transactions below threshold
+- **Medium Risk (2)**: Reserved for future use
+- **High Risk (3)**: Large transactions at or above threshold
+- **Critical Risk (4)**: Reserved for future use
+
+### Operational Constants
+- **Blocks Per Day**: 144 (based on Stacks 10-minute block time)
+- **Maximum Risk Score**: 100
+- **Maximum KYC Tier**: 10
+- **Default Daily Limit**: 1,000,000 micro-STX
+- **Default Large Transaction Threshold**: 500,000 micro-STX
+
+## Data Structures
+### KYC Records
+Stores customer verification information:
+- Identity verification status
+- Verification block height
+- Customer risk score (0-100)
+- KYC tier level (1-10)
+- Jurisdiction country code (2-3 characters)
+
+### Blacklist Records
+Tracks sanctioned addresses:
+- Blacklist status
+- Reason for blacklisting (up to 256 characters)
+- Timestamp of blacklisting
+- Compliance officer who added the entry
+
+### Whitelist Records
+Manages trusted addresses with expedited processing:
+- Whitelist status
+- Timestamp of whitelisting
+- Compliance officer who added the entry
+
+### Transaction Records
+Monitors all blockchain transactions:
+- Transaction amount
+- Block timestamp
+- Counterparty address
+- Flagged status
+- Assigned risk level
+
+### Daily Volume Tracking
+Enforces daily transaction limits:
+- Cumulative daily amount
+- Number of transactions
+- Last update timestamp
+
+### Suspicious Activity Reports (SAR)
+Documents compliance investigations:
+- Filing officer
+- Investigated subject
+- Suspicious amount
+- Investigation details (up to 500 characters)
+- Filing timestamp
+- Report status (up to 20 characters)
+
+## Key Functions
+### KYC Management
+#### `update-customer-kyc-status`
+Updates or creates a customer's KYC record.
+
+**Parameters:**
+- `customer-address`: Principal address of the customer
+- `verification-status`: Boolean indicating verification status
+- `risk-score`: Integer from 0-100
+- `tier-level`: Integer from 1-10
+- `country-code`: 2-3 character country code
+
+**Authorization**: Compliance officer or contract owner
+
+#### `update-customer-risk-score`
+Updates an existing customer's risk score.
+
+**Parameters:**
+- `customer-address`: Principal address
+- `new-risk-score`: Integer from 0-100
+
+**Authorization**: Compliance officer or contract owner
+
+### Address Management
+#### `add-address-to-blacklist`
+Adds an address to the sanctioned blacklist.
+
+**Parameters:**
+- `target-address`: Principal to blacklist
+- `reason-description`: Explanation (1-256 characters)
+
+**Authorization**: Compliance officer or contract owner
+
+#### `remove-address-from-blacklist`
+Removes an address from the blacklist.
+
+**Parameters:**
+- `target-address`: Principal to remove
+
+**Authorization**: Compliance officer or contract owner
+
+#### `add-address-to-whitelist`
+Adds an address to the trusted whitelist.
+
+**Parameters:**
+- `target-address`: Principal to whitelist
+
+**Authorization**: Compliance officer or contract owner
+
+#### `remove-address-from-whitelist`
+Removes an address from the whitelist.
+
+**Parameters:**
+- `target-address`: Principal to remove
+
+**Authorization**: Compliance officer or contract owner
+
+### Transaction Validation
+#### `perform-aml-transaction-check`
+Validates a transaction against all AML rules.
+
+**Parameters:**
+- `sender-address`: Transaction initiator
+- `receiver-address`: Transaction recipient
+- `transaction-amount`: Amount in micro-STX
+
+**Validation Checks:**
+1. AML system is enabled
+2. Valid transaction amount
+3. Sender not blacklisted
+4. Receiver not blacklisted
+5. Sender KYC verified (unless whitelisted)
+6. Daily transaction limit not exceeded
+
+**Returns**: `(ok true)` if transaction passes all checks
+
+### Compliance Reporting
+#### `file-suspicious-activity-report`
+Creates a new SAR for investigation.
+
+**Parameters:**
+- `subject-address`: Address under investigation
+- `suspicious-amount`: Amount involved
+- `investigation-reason`: Details (10-500 characters)
+
+**Authorization**: Compliance officer or contract owner
+
+#### `update-suspicious-activity-report-status`
+Updates the status of an existing SAR.
+
+**Parameters:**
+- `report-id`: ID of the report
+- `updated-status`: New status (2-20 characters)
+
+**Authorization**: Compliance officer or contract owner
+
+### System Administration
+
+#### `designate-new-compliance-officer`
+Assigns a new compliance officer.
+
+**Parameters:**
+- `new-officer-address`: Principal of new officer
+
+**Authorization**: Contract owner only
+
+#### `configure-daily-transaction-limit`
+Updates the maximum daily transaction limit.
+
+**Parameters:**
+- `new-limit-amount`: New limit in micro-STX
+
+**Authorization**: Compliance officer or contract owner
+
+#### `configure-large-transaction-threshold`
+Updates the threshold for flagging large transactions.
+
+**Parameters:**
+- `new-threshold-amount`: New threshold in micro-STX
+
+**Authorization**: Compliance officer or contract owner
+
+#### `toggle-aml-enforcement-system`
+Enables or disables AML enforcement.
+
+**Parameters:**
+- `enable-system`: Boolean to enable/disable
+
+**Authorization**: Contract owner only
+
+## Read-Only Functions
+### Query Functions
+- `check-if-customer-kyc-verified`: Check KYC status
+- `get-customer-kyc-full-details`: Get complete KYC record
+- `get-customer-risk-score-value`: Get risk score
+- `check-if-address-is-blacklisted`: Check blacklist status
+- `check-if-address-is-whitelisted`: Check whitelist status
+- `get-blacklist-entry-details`: Get blacklist record
+- `get-whitelist-entry-details`: Get whitelist record
+- `get-user-daily-volume-statistics`: Get daily transaction data
+- `get-specific-transaction-details`: Get transaction record
+- `calculate-current-day-number`: Get current day number
+- `get-suspicious-activity-report-details`: Get SAR details
+- `get-system-threshold-configuration`: Get current limits
+- `check-if-aml-system-enabled`: Check if system is active
+- `get-compliance-officer-address`: Get current compliance officer
+
+## Error Codes
+| Code | Constant | Description |
+|------|----------|-------------|
+| 100 | ERR-OWNER-ONLY | Action restricted to contract owner |
+| 101 | ERR-NOT-FOUND | Record not found |
+| 102 | ERR-ALREADY-EXISTS | Record already exists |
+| 103 | ERR-UNAUTHORIZED-ACCESS | Insufficient permissions |
+| 104 | ERR-INVALID-AMOUNT | Invalid transaction amount |
+| 105 | ERR-THRESHOLD-EXCEEDED | Threshold exceeded |
+| 106 | ERR-ADDRESS-BLACKLISTED | Address is blacklisted |
+| 107 | ERR-KYC-NOT-VERIFIED | KYC verification required |
+| 108 | ERR-SUSPICIOUS-ACTIVITY-DETECTED | Suspicious activity detected |
+| 109 | ERR-DAILY-LIMIT-EXCEEDED | Daily transaction limit exceeded |
+| 110 | ERR-INVALID-RISK-SCORE | Invalid risk score value |
+| 111 | ERR-INVALID-PRINCIPAL | Invalid principal address |
+| 112 | ERR-INVALID-STRING-LENGTH | String length out of bounds |
+| 113 | ERR-INVALID-KYC-TIER | Invalid KYC tier level |
+| 114 | ERR-INVALID-COUNTRY-CODE | Invalid country code |
+| 115 | ERR-INVALID-REPORT-ID | Invalid report ID |
+| 116 | ERR-INVALID-STATUS | Invalid status value |
+
+## Security Considerations
+### Authorization Model
+- **Contract Owner**: Full administrative access, can designate compliance officers
+- **Compliance Officer**: Can manage KYC, blacklist, whitelist, and file SARs
+- **Regular Users**: Can only trigger transaction checks through integrated systems
+
+### Validation
+All inputs are validated before processing:
+- Principal addresses must be standard format
+- Risk scores must be 0-100
+- KYC tiers must be 1-10
+- Country codes must be 2-3 characters
+- All string inputs have length restrictions
+- Amounts must be positive values
+
+### Safe Operations
+The contract uses helper functions for all map operations to ensure data consistency and prevent common vulnerabilities.
+
+## Integration Guide
+### For DeFi Applications
+
+```clarity
+;; Example: Integrating AML checks into a token transfer
+(define-public (transfer-with-aml-check (amount uint) (recipient principal))
+  (begin
+    ;; Perform AML validation
+    (try! (contract-call? .aml-system perform-aml-transaction-check 
+                          tx-sender recipient amount))
+    
+    ;; If validation passes, proceed with transfer
+    (ft-transfer? my-token amount tx-sender recipient)
+  )
+)
+```
+
+### For Exchange Platforms
+1. Call `update-customer-kyc-status` during user onboarding
+2. Call `perform-aml-transaction-check` before processing withdrawals
+3. Monitor daily volumes using `get-user-daily-volume-statistics`
+4. File SARs when suspicious patterns are detected
